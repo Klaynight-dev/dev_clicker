@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Empire: Code & Chaos v2.2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-[#050505] text-slate-200 font-sans select-none overflow-hidden relative h-screen w-screen">
+
+    <!-- Background Grid FX -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+    <div class="absolute inset-0 bg-radial-gradient(circle_at_center,transparent_0%,#000000_100%) pointer-events-none" style="background: radial-gradient(circle at center, transparent 0%, #000000 100%);"></div>
+
+    <!-- BUG CONTAINER -->
+    <div id="bug-container"></div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast-container" class="absolute top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MAIN APP -->
+    <div class="relative max-w-7xl mx-auto p-4 sm:p-6 h-full flex flex-col gap-6 z-10">
+        
+        <!-- HEADER STATS -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 shrink-0">
+            <!-- LOC Card -->
+            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden">
+                <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                    <i data-lucide="code" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div id="display-loc" class="text-xl font-mono font-bold text-white tracking-tight">0</div>
+                    <div id="display-loc-rate" class="text-[10px] font-mono text-emerald-400/80">+0.0/s</div>
+                </div>
+            </div>
+
+            <!-- Money Card -->
+            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden">
+                <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                    <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div id="display-money" class="text-xl font-mono font-bold text-white tracking-tight">$0</div>
+                    <div id="display-money-rate" class="text-[10px] font-mono text-amber-400/80">+0.0/s</div>
+                </div>
+            </div>
+
+            <!-- Level / XP Card -->
+            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden">
+                <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+                    <i data-lucide="award" class="w-5 h-5"></i>
+                </div>
+                <div class="w-full">
+                    <div class="flex justify-between items-center">
+                        <span id="display-level" class="text-sm font-bold text-white">Niveau 1</span>
+                        <span id="display-sp" class="text-[10px] font-mono text-blue-300">0 SP</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+                        <div id="xp-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Office Status -->
+            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden md:col-span-2">
+                <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1">
+                    <div id="display-office" class="text-sm font-bold text-white">Garage de Maman</div>
+                    <div id="display-office-buff" class="text-[10px] text-purple-400/80">Aucun Bonus</div>
+                </div>
+                <button id="btn-office-up" class="hidden text-[10px] px-2 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded font-bold transition-all animate-pulse">
+                    DÉMÉNAGER !
+                </button>
+            </div>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0">
+            
+            <!-- LEFT: WORKSTATION -->
+            <div class="lg:col-span-4 flex flex-col gap-6 min-h-0">
+                
+                <!-- TERMINAL / CLICKER -->
+                <div class="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center shadow-2xl relative overflow-hidden group">
+                    <!-- Overclock FX -->
+                    <div id="overclock-bg" class="absolute inset-0 bg-[conic-gradient(at_center,var(--tw-gradient-stops))] from-red-500/20 via-transparent to-red-500/20 animate-spin-slow pointer-events-none hidden"></div>
+
+                    <button id="btn-clicker" class="relative w-48 h-48 rounded-full flex items-center justify-center transition-all duration-75 outline-none bg-cyan-500/5 shadow-[0_0_40px_rgba(6,182,212,0.1)] border-4 border-cyan-500/20 hover:border-cyan-400/50 hover:bg-cyan-500/10 active:scale-95">
+                        <div id="clicker-ring" class="absolute inset-0 rounded-full border border-dashed border-cyan-500/30 animate-spin-slow"></div>
+                        <div class="text-center z-10 pointer-events-none">
+                            <i data-lucide="terminal" id="clicker-icon" class="mx-auto mb-2 w-12 h-12 text-cyan-400"></i>
+                            <div id="clicker-text" class="font-mono font-bold text-xl text-cyan-100">CODER</div>
+                            <div id="clicker-subtext" class="text-xs text-white/50 mt-1">+1 LOC</div>
+                        </div>
+                    </button>
+
+                    <!-- Action Buttons Row -->
+                    <div class="flex gap-2 w-full mt-6">
+                        <button id="btn-deploy" disabled class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:opacity-50 text-white font-bold rounded-lg text-xs transition-all flex flex-col items-center justify-center border-b-2 border-emerald-800 active:border-b-0 active:translate-y-[2px]">
+                            <span>DÉPLOYER</span>
+                            <span class="text-[9px] opacity-70">CONVERTIR</span>
+                        </button>
+                        
+                        <button id="btn-overclock" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg text-xs transition-all flex flex-col items-center justify-center border-b-2 border-slate-900 overflow-hidden relative">
+                            <div id="overclock-bar" class="absolute inset-0 bg-blue-600/20 transition-all duration-100 w-0"></div>
+                            <span class="relative z-10">BOOST</span>
+                            <span id="overclock-timer" class="text-[9px] opacity-70 relative z-10">PRÊT</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONSOLE LOGS -->
+                <div class="flex-1 bg-black rounded-xl border border-slate-800 p-4 font-mono text-xs overflow-hidden flex flex-col shadow-inner min-h-[200px] relative">
+                    <!-- Matrix Canvas -->
+                    <canvas id="matrix-canvas"></canvas>
+                    
+                    <div class="flex items-center justify-between mb-2 border-b border-white/10 pb-2 relative z-10">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                            <span class="text-slate-500 text-[10px]">terminal@local</span>
+                        </div>
+                        <button id="btn-save" class="text-[9px] text-slate-500 hover:text-white transition-colors">SAUVEGARDÉ</button>
+                    </div>
+                    <div id="logs-container" class="flex-1 overflow-y-auto space-y-1 custom-scrollbar pr-2 scroll-smooth relative z-10">
+                        <!-- Logs injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: DASHBOARD -->
+            <div class="lg:col-span-8 flex flex-col glass-panel rounded-2xl overflow-hidden shadow-2xl min-h-0">
+                
+                <!-- TABS -->
+                <div class="flex border-b border-slate-700/50 overflow-x-auto bg-slate-900/40">
+                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('dev')" id="tab-btn-dev">
+                        <i data-lucide="cpu" class="w-4 h-4 mr-2"></i> Logiciels
+                    </button>
+                    <button class="tab-btn hidden flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('talents')" id="tab-btn-talents">
+                        <i data-lucide="git-branch" class="w-4 h-4 mr-2"></i> Talents
+                    </button>
+                    <button class="tab-btn hidden flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('hardware')" id="tab-btn-hardware">
+                        <i data-lucide="server" class="w-4 h-4 mr-2"></i> Matos
+                    </button>
+                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('hack')" id="tab-btn-hack">
+                        <i data-lucide="skull" class="w-4 h-4 mr-2"></i> DarkNet
+                    </button>
+                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('security')" id="tab-btn-security">
+                        <i data-lucide="shield" class="w-4 h-4 mr-2"></i> Sécu
+                    </button>
+                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('system')" id="tab-btn-system">
+                        <i data-lucide="settings" class="w-4 h-4 mr-2"></i> Système
+                    </button>
+                </div>
+
+                <!-- PANELS -->
+                <div class="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar bg-slate-950/30 relative">
+                    
+                    <!-- UPGRADES (LOGICIELS) -->
+                    <div id="panel-dev" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                    <!-- TALENTS (SKILL TREE) -->
+                    <div id="panel-talents" class="hidden h-full flex flex-col">
+                        <div class="bg-blue-900/20 border border-blue-500/20 p-4 rounded-xl mb-4 flex justify-between items-center">
+                            <div>
+                                <h3 class="text-blue-400 font-bold">Arbre de Compétences</h3>
+                                <p class="text-xs text-slate-400">Gagnez des niveaux en codant pour obtenir des SP.</p>
+                            </div>
+                            <div class="text-2xl font-bold text-white font-mono bg-slate-900 px-4 py-2 rounded border border-blue-500/30" id="talents-sp-display">0 SP</div>
+                        </div>
+                        <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    </div>
+
+                    <!-- HARDWARE (MATOS) -->
+                    <div id="panel-hardware" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                    <!-- DARK WEB -->
+                    <div id="panel-hack" class="hidden space-y-6">
+                        <div id="active-hacks-container" class="hidden grid grid-cols-1 gap-3 mb-6"></div>
+                        <div id="available-hacks" class="grid grid-cols-1 gap-4"></div>
+                    </div>
+
+                    <!-- SECURITY -->
+                    <div id="panel-security" class="hidden space-y-4">
+                        <div class="p-4 bg-amber-500/5 border border-amber-500/10 rounded-xl flex gap-3">
+                            <i data-lucide="shield" class="text-amber-500 shrink-0 w-5 h-5"></i>
+                            <div class="text-sm text-amber-100/80">Revenus passifs automatisés via contrats. Coût progressif (x1.15).</div>
+                        </div>
+                        <div id="security-list" class="grid grid-cols-1 gap-3"></div>
+                    </div>
+
+                    <!-- SYSTEM / OFFICE -->
+                    <div id="panel-system" class="hidden flex flex-col gap-6">
+                        <!-- Office Management -->
+                        <div class="bg-slate-900/50 border border-slate-700 rounded-xl p-6">
+                            <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                                <i data-lucide="building-2" class="mr-2 text-purple-400"></i> Gestion Immobilière
+                            </h3>
+                            <div id="office-list" class="space-y-4"></div>
+                        </div>
+
+                        <!-- Reset -->
+                        <div class="bg-red-900/10 border border-red-900/30 rounded-xl p-6 text-center">
+                            <h3 class="text-lg font-bold text-red-400 mb-2">Zone de Danger</h3>
+                            <p class="text-xs text-slate-400 mb-4">Réinitialiser pour gagner du Savoir (Prestige).</p>
+                            <div class="flex justify-center gap-4 text-sm mb-4">
+                                <div class="bg-slate-900 px-3 py-1 rounded">Bonus Actuel: <span id="prestige-current" class="text-purple-400 font-bold">0%</span></div>
+                                <div class="bg-slate-900 px-3 py-1 rounded">Gain au Reset: <span id="prestige-gain" class="text-white font-bold">+0</span></div>
+                            </div>
+                            <button id="btn-reboot" class="px-6 py-2 bg-red-600 hover:bg-red-500 text-white font-bold rounded shadow-lg shadow-red-900/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed">INITIALISER REBOOT</button>
+                            <button id="btn-hard-reset" class="mt-4 text-[10px] text-slate-600 hover:text-red-500 underline">Hard Reset (Effacer Sauvegarde)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

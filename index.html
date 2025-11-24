@@ -3,223 +3,250 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dev Empire: Code & Chaos v2.2</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Dev Empire - IDE</title>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body class="bg-[#050505] text-slate-200 font-sans select-none overflow-hidden relative h-screen w-screen">
-
-    <!-- Background Grid FX -->
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
-    <div class="absolute inset-0 bg-radial-gradient(circle_at_center,transparent_0%,#000000_100%) pointer-events-none" style="background: radial-gradient(circle at center, transparent 0%, #000000 100%);"></div>
-
-    <!-- BUG CONTAINER -->
-    <div id="bug-container"></div>
-
-    <!-- NOTIFICATION TOAST -->
-    <div id="toast-container" class="absolute top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- MAIN APP -->
-    <div class="relative max-w-7xl mx-auto p-4 sm:p-6 h-full flex flex-col gap-6 z-10">
+    <link rel="stylesheet" href="assets/css/output.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
         
-        <!-- HEADER STATS -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 shrink-0">
-            <!-- LOC Card -->
-            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden">
-                <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-                    <i data-lucide="code" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <div id="display-loc" class="text-xl font-mono font-bold text-white tracking-tight">0</div>
-                    <div id="display-loc-rate" class="text-[10px] font-mono text-emerald-400/80">+0.0/s</div>
-                </div>
-            </div>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-            <!-- Money Card -->
-            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden">
-                <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
-                    <i data-lucide="dollar-sign" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <div id="display-money" class="text-xl font-mono font-bold text-white tracking-tight">$0</div>
-                    <div id="display-money-rate" class="text-[10px] font-mono text-amber-400/80">+0.0/s</div>
-                </div>
-            </div>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300 h-screen w-screen overflow-hidden flex select-none">
 
-            <!-- Level / XP Card -->
-            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden">
-                <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
-                    <i data-lucide="award" class="w-5 h-5"></i>
-                </div>
-                <div class="w-full">
-                    <div class="flex justify-between items-center">
-                        <span id="display-level" class="text-sm font-bold text-white">Niveau 1</span>
-                        <span id="display-sp" class="text-[10px] font-mono text-blue-300">0 SP</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
-                        <div id="xp-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Office Status -->
-            <div class="glass-panel rounded-xl p-3 flex items-center space-x-3 relative overflow-hidden md:col-span-2">
-                <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400">
-                    <i data-lucide="building-2" class="w-5 h-5"></i>
-                </div>
-                <div class="flex-1">
-                    <div id="display-office" class="text-sm font-bold text-white">Garage de Maman</div>
-                    <div id="display-office-buff" class="text-[10px] text-purple-400/80">Aucun Bonus</div>
-                </div>
-                <button id="btn-office-up" class="hidden text-[10px] px-2 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded font-bold transition-all animate-pulse">
-                    DÉMÉNAGER !
-                </button>
-            </div>
+    <!-- ACTIVITY BAR (Left Sidebar) -->
+    <aside class="w-16 bg-slate-900 border-r border-slate-800 flex flex-col items-center py-4 z-50 shrink-0 shadow-xl">
+        <div class="mb-6 p-2 bg-blue-600 rounded-lg text-white shadow-lg shadow-blue-900/20">
+            <i data-lucide="code-2" class="w-6 h-6"></i>
         </div>
+        
+        <nav class="flex-1 flex flex-col gap-4 w-full px-2">
+            <button onclick="switchTab('dev')" id="tab-btn-dev" class="tab-btn p-3 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-blue-400 transition-all relative group active">
+                <i data-lucide="cpu" class="w-6 h-6 mx-auto"></i>
+                <span class="absolute left-full ml-2 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 border border-slate-700 shadow-xl">Logiciels</span>
+            </button>
+            <button onclick="switchTab('employees')" id="tab-btn-employees" class="tab-btn hidden p-3 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-purple-400 transition-all relative group">
+                <i data-lucide="users" class="w-6 h-6 mx-auto"></i>
+                <span class="absolute left-full ml-2 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 border border-slate-700 shadow-xl">Équipe</span>
+            </button>
+            <button onclick="switchTab('talents')" id="tab-btn-talents" class="tab-btn hidden p-3 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-yellow-400 transition-all relative group">
+                <i data-lucide="git-branch" class="w-6 h-6 mx-auto"></i>
+                <span class="absolute left-full ml-2 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 border border-slate-700 shadow-xl">Talents</span>
+            </button>
+            <button onclick="switchTab('hardware')" id="tab-btn-hardware" class="tab-btn hidden p-3 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-cyan-400 transition-all relative group">
+                <i data-lucide="server" class="w-6 h-6 mx-auto"></i>
+                <span class="absolute left-full ml-2 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 border border-slate-700 shadow-xl">Matériel</span>
+            </button>
+            <button onclick="switchTab('hack')" id="tab-btn-hack" class="tab-btn hidden p-3 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-red-500 transition-all relative group">
+                <i data-lucide="skull" class="w-6 h-6 mx-auto"></i>
+                <span class="absolute left-full ml-2 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 border border-slate-700 shadow-xl">DarkNet</span>
+            </button>
+        </nav>
 
-        <!-- CONTENT AREA -->
-        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0">
-            
-            <!-- LEFT: WORKSTATION -->
-            <div class="lg:col-span-4 flex flex-col gap-6 min-h-0">
+        <div class="mt-auto flex flex-col gap-4 w-full px-2">
+            <button onclick="switchTab('achievements')" id="tab-btn-achievements" class="tab-btn p-3 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-amber-400 transition-all relative group">
+                <i data-lucide="trophy" class="w-6 h-6 mx-auto"></i>
+            </button>
+            <button onclick="switchTab('system')" id="tab-btn-system" class="tab-btn p-3 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-slate-200 transition-all relative group">
+                <i data-lucide="settings" class="w-6 h-6 mx-auto"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-900 relative">
+        
+        <!-- TOP BAR (Stats) -->
+        <header class="h-16 bg-slate-800/50 border-b border-slate-700 flex items-center px-6 justify-between backdrop-blur-sm z-10">
+            <div class="flex items-center gap-8">
+                <!-- Money -->
+                <div class="flex flex-col">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Trésorerie</span>
+                    <div class="flex items-baseline gap-2">
+                        <span id="display-money" class="text-2xl font-mono font-bold text-white">$0</span>
+                        <span id="display-money-rate" class="text-sm font-mono text-emerald-400">+0.0/s</span>
+                    </div>
+                </div>
                 
-                <!-- TERMINAL / CLICKER -->
-                <div class="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center shadow-2xl relative overflow-hidden group">
-                    <!-- Overclock FX -->
-                    <div id="overclock-bg" class="absolute inset-0 bg-[conic-gradient(at_center,var(--tw-gradient-stops))] from-red-500/20 via-transparent to-red-500/20 animate-spin-slow pointer-events-none hidden"></div>
+                <!-- LOC -->
+                <div class="flex flex-col">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Lignes de Code</span>
+                    <div class="flex items-baseline gap-2">
+                        <span id="display-loc" class="text-2xl font-mono font-bold text-white">0</span>
+                        <span id="display-loc-rate" class="text-sm font-mono text-blue-400">+0.0/s</span>
+                    </div>
+                </div>
+            </div>
 
-                    <button id="btn-clicker" class="relative w-48 h-48 rounded-full flex items-center justify-center transition-all duration-75 outline-none bg-cyan-500/5 shadow-[0_0_40px_rgba(6,182,212,0.1)] border-4 border-cyan-500/20 hover:border-cyan-400/50 hover:bg-cyan-500/10 active:scale-95">
-                        <div id="clicker-ring" class="absolute inset-0 rounded-full border border-dashed border-cyan-500/30 animate-spin-slow"></div>
-                        <div class="text-center z-10 pointer-events-none">
-                            <i data-lucide="terminal" id="clicker-icon" class="mx-auto mb-2 w-12 h-12 text-cyan-400"></i>
-                            <div id="clicker-text" class="font-mono font-bold text-xl text-cyan-100">CODER</div>
-                            <div id="clicker-subtext" class="text-xs text-white/50 mt-1">+1 LOC</div>
+            <!-- Level & Office -->
+            <div class="flex items-center gap-6">
+                <div class="text-right hidden md:block">
+                    <div id="display-office" class="text-sm font-bold text-white">Garage</div>
+                    <div id="display-office-buff" class="text-[10px] text-purple-400">Aucun Bonus</div>
+                </div>
+                
+                <div class="flex items-center gap-3 bg-slate-800/50 p-2 pr-4 rounded-full border border-slate-700">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-900/50 border-2 border-blue-500" id="display-level">
+                        1
+                    </div>
+                    <div class="flex flex-col w-32">
+                        <div class="flex justify-between text-[10px] font-bold mb-1">
+                            <span class="text-slate-400 uppercase tracking-wider">Niveau</span>
+                            <span id="display-sp" class="text-amber-400">0 SP</span>
                         </div>
-                    </button>
+                        <div class="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                            <div id="xp-bar" class="h-full bg-blue-500 transition-all duration-300 w-0 shadow-[0_0_10px_rgba(59,130,246,0.5)]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
 
-                    <!-- Action Buttons Row -->
-                    <div class="flex gap-2 w-full mt-6">
-                        <button id="btn-deploy" disabled class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:opacity-50 text-white font-bold rounded-lg text-xs transition-all flex flex-col items-center justify-center border-b-2 border-emerald-800 active:border-b-0 active:translate-y-[2px]">
-                            <span>DÉPLOYER</span>
-                            <span class="text-[9px] opacity-70">CONVERTIR</span>
+        <!-- WORKSPACE AREA -->
+        <div class="flex-1 flex overflow-hidden relative">
+            
+            <!-- CENTER: EDITOR & TERMINAL -->
+            <div class="flex-1 flex flex-col p-6 gap-6 overflow-y-auto relative z-0">
+                
+                <!-- Background Grid -->
+                <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+
+                <!-- CLICKER AREA (Main Action) -->
+                <div class="flex-1 flex flex-col items-center justify-center min-h-[300px] relative">
+                    
+                    <div class="relative group">
+                        <!-- Ripple Effect Container -->
+                        <div class="absolute inset-0 bg-blue-500/20 rounded-full blur-3xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"></div>
+                        
+                        <button id="btn-clicker" style="width: 256px; height: 256px;" class="relative bg-slate-800 rounded-full border-4 border-slate-700 shadow-2xl flex flex-col items-center justify-center transition-all active:scale-95 hover:border-blue-500/50 hover:shadow-blue-900/20 group outline-none overflow-hidden">
+                            
+                            <!-- Inner Ring -->
+                            <div class="absolute inset-4 rounded-full border border-dashed border-slate-600 group-hover:border-blue-500/30 group-hover:rotate-180 transition-all duration-[10s] ease-linear"></div>
+                            
+                            <i data-lucide="terminal" class="w-20 h-20 text-slate-500 group-hover:text-blue-400 transition-colors mb-4"></i>
+                            <span class="font-mono text-3xl font-bold text-slate-200 group-hover:text-white tracking-wider">COMMIT</span>
+                            <span class="text-sm text-slate-400 mt-2 font-mono group-hover:text-blue-300">+1 LOC</span>
+                            
+                            <!-- Click Feedback Ripple (JS will handle this better, but CSS for basic) -->
+                        </button>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="flex gap-4 mt-12 w-full max-w-md">
+                        <button id="btn-deploy" disabled class="flex-1 py-4 px-6 bg-slate-800 hover:bg-emerald-600 disabled:opacity-50 disabled:hover:bg-slate-800 text-white rounded-xl font-bold text-base transition-all border border-slate-700 hover:border-emerald-500 flex items-center justify-center gap-2 group shadow-lg">
+                            <i data-lucide="rocket" class="w-5 h-5 group-hover:animate-bounce"></i>
+                            DÉPLOYER
                         </button>
                         
-                        <button id="btn-overclock" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg text-xs transition-all flex flex-col items-center justify-center border-b-2 border-slate-900 overflow-hidden relative">
-                            <div id="overclock-bar" class="absolute inset-0 bg-blue-600/20 transition-all duration-100 w-0"></div>
-                            <span class="relative z-10">BOOST</span>
-                            <span id="overclock-timer" class="text-[9px] opacity-70 relative z-10">PRÊT</span>
+                        <button id="btn-overclock" class="flex-1 py-4 px-6 bg-slate-800 hover:bg-blue-600 text-white rounded-xl font-bold text-base transition-all border border-slate-700 hover:border-blue-500 flex items-center justify-center gap-2 relative overflow-hidden shadow-lg">
+                            <div id="overclock-bar" class="absolute inset-0 bg-blue-500/20 w-0 transition-all duration-100"></div>
+                            <span class="relative z-10 flex items-center gap-2">
+                                <i data-lucide="zap" class="w-5 h-5"></i> <span id="overclock-text">BOOST</span>
+                            </span>
                         </button>
                     </div>
                 </div>
 
-                <!-- CONSOLE LOGS -->
-                <div class="flex-1 bg-black rounded-xl border border-slate-800 p-4 font-mono text-xs overflow-hidden flex flex-col shadow-inner min-h-[200px] relative">
-                    <!-- Matrix Canvas -->
-                    <canvas id="matrix-canvas"></canvas>
-                    
-                    <div class="flex items-center justify-between mb-2 border-b border-white/10 pb-2 relative z-10">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                            <span class="text-slate-500 text-[10px]">terminal@local</span>
+                <!-- TERMINAL LOGS -->
+                <div class="h-48 bg-slate-900 rounded-lg border border-slate-700 flex flex-col shadow-inner overflow-hidden font-mono text-xs">
+                    <div class="bg-slate-800 px-4 py-2 border-b border-slate-700 flex justify-between items-center">
+                        <div class="flex gap-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500/20 border border-red-500/50"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500/20 border border-yellow-500/50"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500/20 border border-green-500/50"></div>
                         </div>
-                        <button id="btn-save" class="text-[9px] text-slate-500 hover:text-white transition-colors">SAUVEGARDÉ</button>
+                        <span class="text-slate-400">terminal — bash</span>
                     </div>
-                    <div id="logs-container" class="flex-1 overflow-y-auto space-y-1 custom-scrollbar pr-2 scroll-smooth relative z-10">
-                        <!-- Logs injected via JS -->
+                    <div id="logs-container" class="flex-1 p-4 overflow-y-auto space-y-1 text-slate-300 bg-slate-900">
+                        <!-- Logs go here -->
                     </div>
                 </div>
             </div>
 
-            <!-- RIGHT: DASHBOARD -->
-            <div class="lg:col-span-8 flex flex-col glass-panel rounded-2xl overflow-hidden shadow-2xl min-h-0">
+            <!-- RIGHT SIDEBAR: PANELS -->
+            <aside class="w-96 bg-slate-900 border-l border-slate-800 flex flex-col z-10 shadow-xl">
+                <div class="p-4 border-b border-slate-800 bg-slate-900/50 backdrop-blur">
+                    <h2 id="panel-title" class="font-bold text-white flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-4 h-4 text-blue-400"></i>
+                        Logiciels & Upgrades
+                    </h2>
+                </div>
                 
-                <!-- TABS -->
-                <div class="flex border-b border-slate-700/50 overflow-x-auto bg-slate-900/40">
-                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('dev')" id="tab-btn-dev">
-                        <i data-lucide="cpu" class="w-4 h-4 mr-2"></i> Logiciels
-                    </button>
-                    <button class="tab-btn hidden flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('talents')" id="tab-btn-talents">
-                        <i data-lucide="git-branch" class="w-4 h-4 mr-2"></i> Talents
-                    </button>
-                    <button class="tab-btn hidden flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('hardware')" id="tab-btn-hardware">
-                        <i data-lucide="server" class="w-4 h-4 mr-2"></i> Matos
-                    </button>
-                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('hack')" id="tab-btn-hack">
-                        <i data-lucide="skull" class="w-4 h-4 mr-2"></i> DarkNet
-                    </button>
-                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('security')" id="tab-btn-security">
-                        <i data-lucide="shield" class="w-4 h-4 mr-2"></i> Sécu
-                    </button>
-                    <button class="tab-btn flex-1 flex items-center justify-center px-4 py-3 min-w-[90px] hover:bg-slate-800/30 text-slate-500 transition-all text-xs font-bold uppercase tracking-wide" onclick="switchTab('system')" id="tab-btn-system">
-                        <i data-lucide="settings" class="w-4 h-4 mr-2"></i> Système
-                    </button>
-                </div>
-
-                <!-- PANELS -->
-                <div class="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar bg-slate-950/30 relative">
-                    
-                    <!-- UPGRADES (LOGICIELS) -->
-                    <div id="panel-dev" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-                    <!-- TALENTS (SKILL TREE) -->
-                    <div id="panel-talents" class="hidden h-full flex flex-col">
-                        <div class="bg-blue-900/20 border border-blue-500/20 p-4 rounded-xl mb-4 flex justify-between items-center">
-                            <div>
-                                <h3 class="text-blue-400 font-bold">Arbre de Compétences</h3>
-                                <p class="text-xs text-slate-400">Gagnez des niveaux en codant pour obtenir des SP.</p>
-                            </div>
-                            <div class="text-2xl font-bold text-white font-mono bg-slate-900 px-4 py-2 rounded border border-blue-500/30" id="talents-sp-display">0 SP</div>
+                <div class="flex-1 overflow-y-auto p-4 custom-scrollbar bg-slate-900/30">
+                    <!-- Dynamic Content Panels -->
+                    <div id="panel-dev" class="space-y-3"></div>
+                    <div id="panel-employees" class="hidden space-y-3"></div>
+                    <div id="panel-talents" class="hidden h-full relative">
+                        <div class="text-center mb-4 p-3 bg-blue-900/20 rounded-lg border border-blue-500/20">
+                            <div class="text-2xl font-bold text-white" id="talents-sp-display">0 SP</div>
+                            <div class="text-xs text-blue-300">Points de Compétence Disponibles</div>
                         </div>
-                        <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-                    </div>
-
-                    <!-- HARDWARE (MATOS) -->
-                    <div id="panel-hardware" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-                    <!-- DARK WEB -->
-                    <div id="panel-hack" class="hidden space-y-6">
-                        <div id="active-hacks-container" class="hidden grid grid-cols-1 gap-3 mb-6"></div>
-                        <div id="available-hacks" class="grid grid-cols-1 gap-4"></div>
-                    </div>
-
-                    <!-- SECURITY -->
-                    <div id="panel-security" class="hidden space-y-4">
-                        <div class="p-4 bg-amber-500/5 border border-amber-500/10 rounded-xl flex gap-3">
-                            <i data-lucide="shield" class="text-amber-500 shrink-0 w-5 h-5"></i>
-                            <div class="text-sm text-amber-100/80">Revenus passifs automatisés via contrats. Coût progressif (x1.15).</div>
+                        <div class="relative h-[500px] overflow-auto custom-scrollbar border border-slate-800 rounded-lg bg-slate-950 p-4">
+                             <svg id="skills-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+                             <div id="skills-grid" class="grid grid-cols-1 gap-6 relative z-10 pb-10"></div>
                         </div>
-                        <div id="security-list" class="grid grid-cols-1 gap-3"></div>
                     </div>
-
-                    <!-- SYSTEM / OFFICE -->
-                    <div id="panel-system" class="hidden flex flex-col gap-6">
-                        <!-- Office Management -->
-                        <div class="bg-slate-900/50 border border-slate-700 rounded-xl p-6">
-                            <h3 class="text-xl font-bold text-white mb-4 flex items-center">
-                                <i data-lucide="building-2" class="mr-2 text-purple-400"></i> Gestion Immobilière
-                            </h3>
-                            <div id="office-list" class="space-y-4"></div>
+                    <div id="panel-hardware" class="hidden space-y-3"></div>
+                    <div id="panel-hack" class="hidden space-y-4">
+                        <div id="active-hacks-container" class="hidden space-y-2 mb-4"></div>
+                        <div id="available-hacks" class="space-y-3"></div>
+                    </div>
+                    <div id="panel-achievements" class="hidden space-y-2"></div>
+                    <div id="panel-security" class="hidden space-y-3"></div>
+                    <div id="panel-system" class="hidden space-y-6">
+                        <!-- Office -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Immobilier</h3>
+                            <div id="office-list" class="space-y-3"></div>
                         </div>
-
                         <!-- Reset -->
-                        <div class="bg-red-900/10 border border-red-900/30 rounded-xl p-6 text-center">
-                            <h3 class="text-lg font-bold text-red-400 mb-2">Zone de Danger</h3>
-                            <p class="text-xs text-slate-400 mb-4">Réinitialiser pour gagner du Savoir (Prestige).</p>
-                            <div class="flex justify-center gap-4 text-sm mb-4">
-                                <div class="bg-slate-900 px-3 py-1 rounded">Bonus Actuel: <span id="prestige-current" class="text-purple-400 font-bold">0%</span></div>
-                                <div class="bg-slate-900 px-3 py-1 rounded">Gain au Reset: <span id="prestige-gain" class="text-white font-bold">+0</span></div>
+                        <div class="p-4 rounded-xl bg-red-500/5 border border-red-500/20">
+                            <h3 class="font-bold text-red-400 mb-2">Zone de Danger</h3>
+                            <p class="text-xs text-slate-400 mb-4">Le Prestige réinitialise votre progression contre un bonus permanent.</p>
+                            <div class="flex justify-between text-xs mb-4 bg-slate-950 p-2 rounded border border-slate-800">
+                                <span>Bonus Actuel: <span id="prestige-current" class="text-purple-400 font-bold">0%</span></span>
+                                <span>Gain: <span id="prestige-gain" class="text-emerald-400 font-bold">+0</span></span>
                             </div>
-                            <button id="btn-reboot" class="px-6 py-2 bg-red-600 hover:bg-red-500 text-white font-bold rounded shadow-lg shadow-red-900/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed">INITIALISER REBOOT</button>
-                            <button id="btn-hard-reset" class="mt-4 text-[10px] text-slate-600 hover:text-red-500 underline">Hard Reset (Effacer Sauvegarde)</button>
+                            <button id="btn-reboot" class="w-full py-2 bg-red-600 hover:bg-red-500 text-white font-bold rounded text-xs transition-colors">INITIALISER REBOOT</button>
                         </div>
                     </div>
                 </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- OVERLAYS -->
+    <div id="bug-container" class="fixed inset-0 pointer-events-none z-50"></div>
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- CREDITS MODAL -->
+    <div id="credits-modal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 p-8 rounded-2xl max-w-md w-full text-center relative shadow-2xl">
+            <button onclick="document.getElementById('credits-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-white">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-2xl font-bold text-white mb-4">Crédits</h2>
+            <div class="space-y-4 text-slate-300 text-sm">
+                <p>Développé par <span class="text-blue-400 font-bold">Klaynight</span></p>
+                <div class="h-px bg-slate-800 my-4"></div>
+                <p class="text-xs text-slate-500">Version 4.0 - "IDE Update"</p>
             </div>
         </div>
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script type="module" src="assets/js/app.js"></script>
+    <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>
